@@ -79,8 +79,12 @@ for (let i = 0; i <= n; i++) {
       const m2 = len < 8 ? len : 8;
       for (let j = 4; j < m2; j++) b = (b << 8) | buf[start + j];
     }
+    // Mix the packed bytes so the low bits (which pick the slot) depend
+    // on every letter, not just the last ones packed into `a`.
     let h = Math.imul(a ^ Math.imul(b ^ len, 0x9e3779b1), 0x85ebca6b);
     h ^= h >>> 13;
+    h = Math.imul(h, 0x5bd1e995);
+    h ^= h >>> 15;
     if (len > 8) {
       for (let j = 8; j < len; j++) h = Math.imul(h ^ buf[start + j], 16777619);
     }
